@@ -1,65 +1,49 @@
 import "./App.css";
+import { useState } from "react";
+import { useSelector } from "react-redux";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
+
 import Header from "./components/header/Header";
 import FilterableRestaurantList from "./components/main/FilterableRestaurantList";
 import Aside from "./components/aside/Aside";
 
-import { RESTAURANTS } from "./data/restaurants";
-import { useState, useEffect } from "react";
+const restaurantsUrl = "http://localhost:3000/restaurants";
 
-import {useSelector,useDispatch} from "react-redux";
-import { setCategory } from "./store/categorySlice";
+async function fetchRestaurants() {
+  const response = await axios.get(restaurantsUrl);
+  return response.data;
+}
+
+async function addRestaurant(newRestaurant) {
+  const response = await axios.post(restaurantsUrl, newRestaurant);
+  return response.data;
+}
 
 function App() {
-  
-  const category =useSelector(
-    (state) =>state.category.selectedCategory
-  );
-
-  const dispatch =useDispatch();
-
+  const queryClient = useQueryClient();
+  const category = useSelector((state) => state.category.selectedCategory);
   const [isRestaurantInfoModalOpen, setIsRestaurantInfoModalOpen] = useState(false);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [restaurants, setRestaurants] = useState(RESTAURANTS);
 
-  const fetchRestaurants = async () => {
-    try {
-      const response = await fetch("http://localhost:3000/restaurants");
-      const data = await response.json();
-      setRestaurants(data);
-    } catch (error) {
-      console.error("레스토랑 목록 데이터를 불러오는데 실패", error);
-    }
-  }
+  const {
+    data: restaurants = [],
+    isPending,
+    isError,
+  } = useQuery({
+    queryKey: ["restaurants"],
+    queryFn: fetchRestaurants,
+  });
 
-  useEffect(() => {
-    fetchRestaurants();
-  }, []);
+  const { mutate: addRestaurantMutation } = useMutation({
+    mutationFn: addRestaurant,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["restaurants"] }),
+    onError: (error) => console.error("레스토랑 추가에 실패했습니다.", error),
+  });
 
-  const handleAddRestaurant = async (newRestaurant) => {
-    try {
-      await fetch("http://localhost:3000/restaurants", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(newRestaurant),
-      });
-      fetchRestaurants();
-    } catch (error) {
-      console.error("레스토랑 추가에 실패했습니다.", error);
-    }
-  };
-
-
-
-  const filteredRestaurants = restaurants.filter(
-    (restaurant) =>
-      category === "전체" || restaurant.category === category
-  );
-
-  function handleChangeCategory(newCategory){
-    dispatch(setCategory(newCategory));
+  function handleAddRestaurant(newRestaurant) {
+    addRestaurantMutation(newRestaurant);
   }
 
   function handleOpenModal(restaurant) {
@@ -72,19 +56,16 @@ function App() {
     setIsRestaurantInfoModalOpen(false);
   }
 
-  function handleOpenAddModal() {
-    setIsAddModalOpen(true);
-  }
+  if (isPending) return <div>로딩중입니다...</div>;
+  if (isError) return <div>데이터 조회 중 오류가 발생했습니다.</div>;
 
-  function handleCloseAddModal() {
-    setIsAddModalOpen(false);
-  }
+  const filteredRestaurants = restaurants.filter(
+    (restaurant) => category === "전체" || restaurant.category === category
+  );
 
   return (
     <>
-      <Header
-        onOpenAddModal={handleOpenAddModal}
-      />
+      <Header onOpenAddModal={() => setIsAddModalOpen(true)} />
       <FilterableRestaurantList
         restaurants={filteredRestaurants}
         onOpenModal={handleOpenModal}
@@ -93,9 +74,8 @@ function App() {
         isModalOpen={isRestaurantInfoModalOpen}
         selectedRestaurant={selectedRestaurant}
         onCloseModal={handleCloseModal}
-
         isAddModalOpen={isAddModalOpen}
-        onCloseAddModal={handleCloseAddModal}
+        onCloseAddModal={() => setIsAddModalOpen(false)}
         onAddRestaurant={handleAddRestaurant}
       />
     </>
