@@ -15,6 +15,9 @@ export default function AddRestaurantModal() {
       queryClient.invalidateQueries({ queryKey: ['restaurantList'] });
       closeModal();
     },
+    onError: () => {
+      alert('음식점 저장에 실패하였습니다.');
+    },
   });
 
   function handleSubmit(event) {

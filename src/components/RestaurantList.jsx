@@ -27,10 +27,14 @@ function Restaurant({ restaurant }) {
 export default function RestaurantList() {
   const category = useAppStore((state) => state.category);
 
-  const { data: restaurantList = [] } = useQuery({
+  const { data: restaurantList = [], isLoadingError } = useQuery({
     queryKey: ['restaurantList'],
     queryFn: getRestaurantList,
   });
+
+  if (isLoadingError) {
+    return <p>음식점 조회에 실패하였습니다.</p>;
+  }
 
   function filterRestaurantList() {
     return category === '전체' ? restaurantList : restaurantList.filter((restaurant) => restaurant.category === category);
