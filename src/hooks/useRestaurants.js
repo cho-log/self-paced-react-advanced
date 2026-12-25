@@ -1,35 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
-import { getRestaurants, postRestaurant } from '../api/restaurants';
+import { useQuery } from '@tanstack/react-query';
+import { getRestaurants } from '../api/restaurants';
+import { RESTAURANTS_QUERY_KEY } from '../constants/queryKeys';
+
+const ONE_MINUTE = 1000 * 60;
 
 export function useRestaurants() {
-  const [restaurants, setRestaurants] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  const fetchRestaurants = useCallback(async () => {
-    try {
-      setError(null);
-      const data = await getRestaurants();
-      setRestaurants(data);
-    } catch (e) {
-      console.error('Error fetching restaurants:', e);
-      setError(e);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchRestaurants();
-  }, [fetchRestaurants]);
-
-  const addRestaurant = useCallback(
-    async (newRestaurant) => {
-      await postRestaurant(newRestaurant);
-      await fetchRestaurants();
-    },
-    [fetchRestaurants],
-  );
-
-  return { restaurants, isLoading, error, addRestaurant };
+  return useQuery({
+    queryKey: RESTAURANTS_QUERY_KEY,
+    queryFn: getRestaurants,
+    // 1분 동안은 캐시를 그대로 쓰고, 1분마다 다른 사용자가 바꾼 내용을 받아온다
+    staleTime: ONE_MINUTE,
+    refetchInterval: ONE_MINUTE,
+  });
 }
