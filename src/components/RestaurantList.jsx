@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+import { getRestaurantList } from '../api/restaurants.js';
 import { useAppStore } from '../stores/useAppStore';
 import { CATEGORIES } from '../constants/categories';
 import * as S from './RestaurantList.styles';
@@ -24,7 +26,15 @@ function Restaurant({ restaurant }) {
 
 export default function RestaurantList() {
   const category = useAppStore((state) => state.category);
-  const restaurantList = useAppStore((state) => state.restaurantList);
+
+  const { data: restaurantList = [], isLoadingError } = useQuery({
+    queryKey: ['restaurantList'],
+    queryFn: getRestaurantList,
+  });
+
+  if (isLoadingError) {
+    return <p>음식점 조회에 실패하였습니다.</p>;
+  }
 
   function filterRestaurantList() {
     return category === '전체' ? restaurantList : restaurantList.filter((restaurant) => restaurant.category === category);

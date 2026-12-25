@@ -1,17 +1,33 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { addRestaurant } from '../api/restaurants';
 import { useAppStore } from '../stores/useAppStore';
 import { CATEGORIES } from '../constants/categories';
 import Modal from './Modal';
 import * as S from './Modal.styles';
 
 export default function AddRestaurantModal() {
-  const addRestaurant = useAppStore((state) => state.addRestaurant);
+  const queryClient = useQueryClient();
+  const closeModal = useAppStore((state) => state.closeModal);
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: addRestaurant,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['restaurantList'] });
+      closeModal();
+    },
+    onError: () => {
+      alert('음식점 저장에 실패하였습니다.');
+    },
+  });
 
   function handleSubmit(event) {
     event.preventDefault();
 
+    if (isPending) return;
+
     const formData = new FormData(event.currentTarget);
 
-    addRestaurant({
+    mutate({
       name: formData.get('name'),
       description: formData.get('description'),
       category: formData.get('category'),
