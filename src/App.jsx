@@ -1,5 +1,4 @@
 import { useAppStore } from './stores/useAppStore';
-import { useEffect } from 'react';
 import './App.css';
 
 import Header from './components/Header';
@@ -10,17 +9,6 @@ import AddRestaurantModal from './components/AddRestaurantModal';
 
 export default function App() {
   const activeModal = useAppStore((state) => state.activeModal);
-  const loadRestaurantList = useAppStore((state) => state.loadRestaurantList);
-
-  useEffect(() => {
-    let ignore = false;
-
-    loadRestaurantList(() => ignore);
-
-    return () => {
-      ignore = true;
-    };
-  }, [loadRestaurantList]);
 
   return (
     <>
