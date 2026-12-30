@@ -35,7 +35,7 @@ export default function AddRestaurantModal() {
   }
 
   return (
-    <Modal title="새로운 음식점">
+    <Modal title="새로운 음식점" isPending={isPending}>
       <form onSubmit={handleSubmit}>
         {/*카테고리*/}
         <S.RequiredFormItem>
