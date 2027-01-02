@@ -6,13 +6,10 @@ import RestaurantDetailModal from './components/RestaurantDetailModal';
 import AddRestaurantModal from './components/AddRestaurantModal';
 import CustomPointer from './components/CustomPointer';
 import { useRestaurantStore } from './store/useRestaurantStore';
-import { useRestaurants } from './hooks/useRestaurants';
 
 function App() {
-  const { restaurants, isLoading, error, addRestaurant } = useRestaurants();
-  const selectedRestaurant = useRestaurantStore((s) => s.selectedRestaurant);
-  const clearSelectedRestaurant = useRestaurantStore(
-    (s) => s.clearSelectedRestaurant,
+  const selectedRestaurantId = useRestaurantStore(
+    (s) => s.selectedRestaurantId,
   );
   const isAddModalOpen = useRestaurantStore((s) => s.isAddModalOpen);
 
@@ -22,22 +19,11 @@ function App() {
       <Header />
       <main>
         <CategoryFilter />
-        <RestaurantList
-          restaurants={restaurants}
-          isLoading={isLoading}
-          error={error}
-        />
+        <RestaurantList />
       </main>
       <aside>
-        {selectedRestaurant && (
-          <RestaurantDetailModal
-            restaurant={selectedRestaurant}
-            onClose={clearSelectedRestaurant}
-          />
-        )}
-        {isAddModalOpen && (
-          <AddRestaurantModal onAddRestaurant={addRestaurant} />
-        )}
+        {selectedRestaurantId && <RestaurantDetailModal />}
+        {isAddModalOpen && <AddRestaurantModal />}
       </aside>
     </>
   );
